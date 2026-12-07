@@ -1,0 +1,5 @@
+line_no,service,size_in,spec,design_pressure,design_temp
+6"-P-1001-A1A,Process,6,A1A,10,120
+8"-P-1002-A1A,Process,8,A1A,12,150
+8"-P-1002-A1A,Process,8,A1A,12,150
+BAD,Water,2,B2B,5,60
