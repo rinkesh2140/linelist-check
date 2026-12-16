@@ -84,4 +84,32 @@ def validate(
             val = row.get(col, "")
             if val and val not in values:
                 issues.append(Issue(i, col, f"{val!r} not in allowed values {values}"))
+        # The size at the start of the line number should match the size_in column.
+        size = row.get("size_in", "")
+        m = _LEADING_SIZE.match(ln) if ln else None
+        if m and size:
+            try:
+                in_number = _size_value(m.group(1))
+                in_column = _size_value(size)
+            except (ValueError, ZeroDivisionError):
+                in_number = in_column = None
+            if in_number is not None and abs(in_number - in_column) > 1e-9:
+                issues.append(Issue(i, "size_in", f"{size!r} does not match the size {m.group(1)!r} in line_no {ln!r}"))
     return issues
+
+
+# Size at the start of a line number: 6, 1.5, 3/4, 1-1/2, optionally followed by a quote.
+_LEADING_SIZE = re.compile(r'^\s*(\d+-\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*"?\s*-')
+
+
+def _size_value(text: str) -> float:
+    """Turn '6', '1.5', '3/4' or '1-1/2' into a float."""
+    text = text.strip().rstrip('"').strip()
+    whole = 0.0
+    if "-" in text:
+        w, _, text = text.partition("-")
+        whole = float(w)
+    if "/" in text:
+        num, _, den = text.partition("/")
+        return whole + float(num) / float(den)
+    return whole + float(text)
