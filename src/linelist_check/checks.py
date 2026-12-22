@@ -95,11 +95,20 @@ def validate(
                 in_number = in_column = None
             if in_number is not None and abs(in_number - in_column) > 1e-9:
                 issues.append(Issue(i, "size_in", f"{size!r} does not match the size {m.group(1)!r} in line_no {ln!r}"))
+        # The spec at the end of the line number should match the spec column.
+        spec = row.get("spec", "")
+        t = _TRAILING_SPEC.search(ln) if ln else None
+        if t and spec and t.group(1).upper() != spec.upper():
+            issues.append(Issue(i, "spec", f"{spec!r} does not match the spec {t.group(1)!r} at the end of line_no {ln!r}"))
     return issues
 
 
 # Size at the start of a line number: 6, 1.5, 3/4, 1-1/2, optionally followed by a quote.
 _LEADING_SIZE = re.compile(r'^\s*(\d+-\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*"?\s*-')
+
+
+# Spec at the end of a line number: the last dash-separated part, e.g. A1A in 6"-P-1001-A1A.
+_TRAILING_SPEC = re.compile(r"-(?=[A-Za-z0-9]*[A-Za-z])([A-Za-z0-9]{2,5})\s*$")
 
 
 def _size_value(text: str) -> float:

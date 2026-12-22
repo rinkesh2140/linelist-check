@@ -9,6 +9,7 @@ mistakes that usually slip through before a line list is issued:
 - non-numeric or out-of-range size, design pressure and design temperature
 - values outside an allowed list (for example piping spec)
 - a size at the start of the line number that differs from the `size_in` column
+- a spec at the end of the line number that differs from the `spec` column
 
 Python 3.9+, standard library only. Exit code is `0` when clean, `1` when issues
 are found, `2` for usage errors, so it works in scripts and CI.
