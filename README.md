@@ -28,7 +28,10 @@ Required columns (header names are case-insensitive):
 ```bash
 linelist-check examples/sample_line_list.csv
 linelist-check lines.csv --allow spec=A1A,B2B --pattern '^\d+"-[A-Z]-\d{4}-[A-Z0-9]{3}$'
+linelist-check lines.csv --report-csv issues.csv
 ```
+
+`--report-csv` writes the same issues to a CSV with columns `row`, `column` and `message`. A clean list writes only the header. The report path must not be the line list itself.
 
 Sample output:
 
